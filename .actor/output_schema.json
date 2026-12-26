@@ -1,0 +1,20 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "LeadForge MCP Output",
+  "description": "Structured B2B company enrichment, technology stack detection, batch contact extraction, email DNS verification, and conversion signal audit outputs.",
+  "type": "object",
+  "properties": {
+    "results": {
+      "type": "string",
+      "title": "Results Dataset",
+      "description": "Structured JSON enrichment and verification outputs pushed to the default dataset for every run.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    },
+    "output": {
+      "type": "string",
+      "title": "Full JSON Output (Key-Value Store)",
+      "description": "Complete JSON payload saved to the default key-value store under the OUTPUT key.",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/OUTPUT"
+    }
+  }
+}

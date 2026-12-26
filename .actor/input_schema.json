@@ -1,0 +1,100 @@
+{
+  "title": "LeadForge MCP",
+  "description": "Select an action and edit its matching JSON field. Only the selected field runs. Default prefill verifies hello@apify.com via live DNS MX/SPF/DMARC (no SMTP probing).",
+  "type": "object",
+  "schemaVersion": 1,
+  "required": ["action"],
+  "properties": {
+    "action": {
+      "title": "Action",
+      "type": "string",
+      "description": "Choose the B2B enrichment, tech stack, email verification, or conversion audit tool to run.",
+      "editor": "select",
+      "enum": [
+        "enrich_company_domain",
+        "detect_tech_stack",
+        "extract_contacts_batch",
+        "verify_business_email_domain",
+        "audit_b2b_conversion_signals"
+      ],
+      "enumTitles": [
+        "Enrich Company Domain (JSON-LD, Contacts, Socials)",
+        "Detect Tech Stack (60+ Commercial Technologies)",
+        "Extract Contacts Batch (Up to 10 Domains)",
+        "Verify Business Email Domain (DNS MX/SPF/DMARC)",
+        "Audit B2B Conversion Signals (0-100 Score)"
+      ],
+      "default": "verify_business_email_domain",
+      "prefill": "verify_business_email_domain"
+    },
+    "verify_business_email_domain": {
+      "title": "Verify Business Email Domain",
+      "type": "object",
+      "editor": "json",
+      "description": "Validate email syntax, classify corporate vs free/disposable domains, and inspect live DNS MX/TXT (SPF & DMARC) with provider detection (no SMTP probing).",
+      "prefill": {
+        "email": "hello@apify.com"
+      }
+    },
+    "enrich_company_domain": {
+      "title": "Enrich Company Domain",
+      "type": "object",
+      "editor": "json",
+      "description": "Supply a public company url (or inline html + baseUrl) to extract Organization JSON-LD, meta tags, public emails, social profiles, logo/favicon, and summary.",
+      "prefill": {
+        "baseUrl": "https://acme-cloud.example",
+        "html": "<!doctype html><html lang=\"en\"><head><title>Acme Cloud — B2B Revenue Operations Platform</title><meta name=\"description\" content=\"Acme Cloud automates pipeline forecasting, usage billing, and CRM enrichment for modern SaaS teams.\"><link rel=\"icon\" href=\"/favicon.ico\"><meta property=\"og:image\" content=\"https://acme-cloud.example/logo.png\"><script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"Organization\",\"name\":\"Acme Cloud Inc.\",\"url\":\"https://acme-cloud.example\",\"logo\":\"https://acme-cloud.example/logo.png\",\"email\":\"sales@acme-cloud.example\",\"sameAs\":[\"https://www.linkedin.com/company/acme-cloud\",\"https://github.com/acme-cloud\",\"https://x.com/acmecloud\"]}</script></head><body><main><h1>Revenue Operations Built for Scale</h1><p>Reach us at <a href=\"mailto:hello@acme-cloud.example\">hello@acme-cloud.example</a> or <a href=\"mailto:alex.rivera@acme-cloud.example\">alex.rivera@acme-cloud.example</a>.</p><a href=\"/contact\">Contact Us</a><a href=\"/about\">About</a></main></body></html>"
+      }
+    },
+    "detect_tech_stack": {
+      "title": "Detect Tech Stack",
+      "type": "object",
+      "editor": "json",
+      "description": "Supply a public url (or inline html + headers + cookies) to fingerprint 60+ commercial web technologies with confidence and evidence.",
+      "prefill": {
+        "baseUrl": "https://acme-cloud.example",
+        "headers": {
+          "server": "cloudflare",
+          "cf-ray": "8c1234567890abcd-SJC",
+          "x-vercel-id": "sfo1::acme-12345"
+        },
+        "cookies": [
+          "__cf_bm=sample; Path=/; HttpOnly",
+          "hubspotutk=sample; Path=/"
+        ],
+        "html": "<!doctype html><html><head><meta name=\"generator\" content=\"Next.js 15\"><script src=\"https://www.googletagmanager.com/gtag/js?id=G-SAMPLE1234\"></script><script src=\"https://js.stripe.com/v3/\"></script><script src=\"https://js.hs-scripts.com/123456.js\"></script><script src=\"https://widget.intercom.io/widget/sample\"></script></head><body><div id=\"__next\"></div><script id=\"__NEXT_DATA__\" type=\"application/json\">{}</script></body></html>"
+      }
+    },
+    "extract_contacts_batch": {
+      "title": "Extract Contacts Batch",
+      "type": "object",
+      "editor": "json",
+      "description": "Supply up to 10 public domains (and optional mockPages for offline checks) to batch-extract deduplicated public emails, social profiles, and contact page URLs.",
+      "prefill": {
+        "domains": [
+          "acme-cloud.example",
+          "northstar-ops.example"
+        ],
+        "concurrency": 2,
+        "mockPages": {
+          "acme-cloud.example": {
+            "html": "<html><body><a href=\"mailto:sales@acme-cloud.example\">Sales</a><a href=\"mailto:dana.chen@acme-cloud.example\">Dana</a><a href=\"https://www.linkedin.com/company/acme-cloud\">LinkedIn</a><a href=\"/contact\">Contact</a></body></html>"
+          },
+          "northstar-ops.example": {
+            "html": "<html><body><a href=\"mailto:partnerships@northstar-ops.example\">Partners</a><a href=\"https://github.com/northstar-ops\">GitHub</a><a href=\"/contact-us\">Contact Us</a></body></html>"
+          }
+        }
+      }
+    },
+    "audit_b2b_conversion_signals": {
+      "title": "Audit B2B Conversion Signals",
+      "type": "object",
+      "editor": "json",
+      "description": "Supply a public url (or inline html + baseUrl) to score B2B commercial readiness (0-100) and generate concrete outbound personalization hooks.",
+      "prefill": {
+        "baseUrl": "https://acme-cloud.example",
+        "html": "<!doctype html><html><head><title>Acme Cloud — Enterprise RevOps</title><script src=\"https://widget.intercom.io/widget/sample\"></script></head><body><nav><a href=\"/pricing\">Pricing</a><a href=\"/customers\">Case Studies</a><a href=\"/careers\">Careers</a><a href=\"/docs\">Docs</a><a href=\"https://calendly.com/acme-cloud/demo\">Book a Demo</a></nav><main><h1>Close Enterprise Deals Faster</h1><p>Trusted by 400+ B2B teams. SOC 2 Type II and GDPR compliant. Start a free trial today or schedule a demo.</p><a href=\"https://boards.greenhouse.io/acmecloud\">We're hiring engineers</a></main></body></html>"
+      }
+    }
+  }
+}

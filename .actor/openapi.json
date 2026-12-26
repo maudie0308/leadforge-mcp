@@ -1,0 +1,205 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "LeadForge MCP API",
+    "version": "1.0.0",
+    "description": "Pure Node.js Apify Standby MCP Server & REST API for strictly legal, public-website-only B2B domain enrichment: company metadata & public contacts, 60+ web technology stack detection, up-to-10-domain batch contact extraction, DNS-only business email verification (MX/SPF/DMARC, zero SMTP probing), and B2B conversion readiness scoring with outbound personalization hooks."
+  },
+  "servers": [
+    {
+      "url": "https://juicy-attic--leadforge-mcp.apify.actor",
+      "description": "Apify Cloud Standby Server"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "healthCheck",
+        "summary": "Server readiness check",
+        "responses": {
+          "200": {
+            "description": "Service is healthy and ready",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": { "type": "string", "example": "ok" },
+                    "server": { "type": "string", "example": "leadforge-mcp" },
+                    "version": { "type": "string", "example": "1.0.0" },
+                    "tools": { "type": "array", "items": { "type": "string" } }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/openapi.json": {
+      "get": {
+        "operationId": "getOpenApiSchema",
+        "summary": "Return this OpenAPI 3.1.0 specification",
+        "responses": {
+          "200": {
+            "description": "OpenAPI 3.1.0 JSON document"
+          }
+        }
+      }
+    },
+    "/mcp": {
+      "post": {
+        "operationId": "mcpEndpoint",
+        "summary": "Model Context Protocol (Streamable HTTP) endpoint",
+        "description": "Stateless Streamable HTTP MCP transport exposing enrich_company_domain, detect_tech_stack, extract_contacts_batch, verify_business_email_domain, and audit_b2b_conversion_signals.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "type": "object" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "JSON-RPC 2.0 MCP response" }
+        }
+      }
+    },
+    "/api/tools/enrich_company_domain": {
+      "post": {
+        "operationId": "enrichCompanyDomain",
+        "summary": "Enrich a public company domain from homepage and optional /contact & /about pages",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "url": { "type": "string", "example": "https://apify.com" },
+                  "includeSubpages": { "type": "boolean", "default": true },
+                  "timeoutMs": { "type": "integer", "minimum": 1000, "maximum": 20000, "default": 10000 },
+                  "maxBytes": { "type": "integer", "minimum": 10000, "maximum": 3000000, "default": 2000000 },
+                  "html": { "type": "string" },
+                  "baseUrl": { "type": "string", "format": "uri" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Organization JSON-LD/meta data, public emails, company phones, social URLs, logo/favicon, and summary" }
+        }
+      }
+    },
+    "/api/tools/detect_tech_stack": {
+      "post": {
+        "operationId": "detectTechStack",
+        "summary": "Detect 60+ commercial web technologies from HTTP headers, meta generators, scripts, and cookies",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "url": { "type": "string", "example": "https://apify.com" },
+                  "timeoutMs": { "type": "integer", "minimum": 1000, "maximum": 20000, "default": 10000 },
+                  "html": { "type": "string" },
+                  "headers": { "type": "object", "additionalProperties": { "type": "string" } },
+                  "cookies": { "type": "array", "items": { "type": "string" } },
+                  "baseUrl": { "type": "string", "format": "uri" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Detected technologies grouped by category with confidence scores and evidence" }
+        }
+      }
+    },
+    "/api/tools/extract_contacts_batch": {
+      "post": {
+        "operationId": "extractContactsBatch",
+        "summary": "Batch-extract deduplicated public business emails, social profiles, and contact URLs across up to 10 domains",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["domains"],
+                "properties": {
+                  "domains": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 10,
+                    "items": { "type": "string" },
+                    "example": ["apify.com", "stripe.com"]
+                  },
+                  "includeContactPage": { "type": "boolean", "default": true },
+                  "concurrency": { "type": "integer", "minimum": 1, "maximum": 5, "default": 3 },
+                  "timeoutMs": { "type": "integer", "minimum": 1000, "maximum": 15000, "default": 8000 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Deduplicated role-based and named emails, social profiles, and contact URLs per domain" }
+        }
+      }
+    },
+    "/api/tools/verify_business_email_domain": {
+      "post": {
+        "operationId": "verifyBusinessEmailDomain",
+        "summary": "Validate email syntax, classify corporate vs free/disposable domains, and inspect DNS MX/SPF/DMARC (no SMTP probing)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email"],
+                "properties": {
+                  "email": { "type": "string", "example": "hello@apify.com" },
+                  "timeoutMs": { "type": "integer", "minimum": 1000, "maximum": 15000, "default": 6000 },
+                  "mockDns": { "type": "object" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Email syntax verdict, corporate/free/disposable classification, mail provider, and MX/SPF/DMARC status" }
+        }
+      }
+    },
+    "/api/tools/audit_b2b_conversion_signals": {
+      "post": {
+        "operationId": "auditB2bConversionSignals",
+        "summary": "Score a B2B website's commercial readiness (0-100) and generate concrete outbound personalization hooks",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "url": { "type": "string", "example": "https://apify.com" },
+                  "timeoutMs": { "type": "integer", "minimum": 1000, "maximum": 20000, "default": 10000 },
+                  "html": { "type": "string" },
+                  "baseUrl": { "type": "string", "format": "uri" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "0-100 B2B commercial readiness score, detected signals, gaps, and outbound personalization hooks" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "type": "object",
+    "properties": {
+      "action": { "type": "string", "title": "Action" },
+      "target": { "type": "string", "title": "Target" },
+      "verdict": { "type": "string", "title": "Verdict / Grade" },
+      "score": { "type": "integer", "title": "Score" },
+      "summary": { "type": "object", "title": "Summary" }
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "LeadForge Enrichment Summary",
+      "transformation": {
+        "fields": ["action", "target", "verdict", "score", "summary"]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "action": { "label": "Tool Action", "format": "text" },
+          "target": { "label": "Target Domain / Email", "format": "text" },
+          "verdict": { "label": "Verdict / Grade", "format": "text" },
+          "score": { "label": "Score (0-100)", "format": "number" },
+          "summary": { "label": "Summary", "format": "object" }
+        }
+      }
+    }
+  }
+}
