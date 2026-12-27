@@ -3,24 +3,10 @@
   "name": "io.github.maudie0308/leadforge-mcp",
   "title": "LeadForge MCP",
   "description": "Enrich public B2B domains with contacts, emails, social URLs, 50+ tech stack & conversion signals.",
-  "websiteUrl": "https://apify.com/juicy_attic/leadforge-mcp",
+  "websiteUrl": "https://github.com/maudie0308/leadforge-mcp",
   "repository": {
     "url": "https://github.com/maudie0308/leadforge-mcp",
     "source": "github"
   },
-  "version": "1.0.0",
-  "remotes": [
-    {
-      "type": "streamable-http",
-      "url": "https://juicy-attic--leadforge-mcp.apify.actor/mcp",
-      "headers": [
-        {
-          "name": "Authorization",
-          "description": "Apify API token in format: Bearer <APIFY_TOKEN>",
-          "isRequired": true,
-          "isSecret": true
-        }
-      ]
-    }
-  ]
+  "version": "1.0.0"
 }
